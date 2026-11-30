@@ -35,9 +35,8 @@ requirements:
     - biopython
     - modeller
     - muscle=5.1
-    - blast=2.10
+    - blast=2.17
     - numpy
-    - numpy-base
     - pip
     - python=3.10
     - setuptools
