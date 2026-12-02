@@ -1,9 +1,9 @@
-FROM continuumio/miniconda3
+FROM condaforge/miniforge3
 
 WORKDIR /app
 
 #test
-RUN conda update -n base -c defaults conda 
+RUN conda update -n base -c conda-forge conda
 
 # Create the environment:
 COPY environment.yml .
@@ -16,7 +16,7 @@ SHELL ["conda", "run", "-n", "pandora", "/bin/bash", "-c"]
 ENV KEY_MODELLER XXXX
 
 # Install the package
-RUN conda install -c csb-nijmegen csb-pandora -c salilab -c bioconda
+RUN conda install -c conda-forge -c bioconda -c salilab -c csb-nijmegen csb-pandora
 RUN python -c "import PANDORA"
 RUN echo -e "from PANDORA import Database \nDatabase.create_db_folders('~/PANDORA_databases/default')" > install_db.py
 RUN python install_db.py

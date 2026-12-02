@@ -36,15 +36,15 @@ PANDORA requires MODELLER, python and some python libraries to be installed.
 The following installations are required to start PANDORA installation:
 
 - [Python](https://www.python.org/) = 3.11.10
-- [Conda](https://anaconda.org/anaconda/conda)
+- Conda, preferably via [Miniforge](https://github.com/conda-forge/miniforge)
 - [pip3](https://pypi.org/project/pip/)
 
 The (conda) installation process takes care of installing the following dependencies (see [Installation](#installation)):
 
 - [BioPython](https://anaconda.org/conda-forge/biopython)
 - [muscle](https://anaconda.org/bioconda/muscle) >= 5.1
-- [Modeller](https://anaconda.org/salilab/modeller) >= 9.3
-- [Blast](https://anaconda.org/bioconda/blast) >= 10.2
+- [Modeller](https://anaconda.org/salilab/modeller) >= 10.8
+- [Blast](https://anaconda.org/bioconda/blast) >= 2.17
 - [pdb2sql](https://github.com/DeepRank/pdb2sql) (Required only for RMSD calculations for evaluation purposes)
 
 
@@ -63,6 +63,14 @@ export KEY_MODELLER='XXXX'
 
 ### Option 1: GitHub / Pypi installation
 
+#### 1.0 Create a conda environment
+Create and activate a new environment with the required Python version:
+
+```
+conda create -n pandora -c conda-forge python=3.11.10 pip
+conda activate pandora
+```
+
 #### 1.1 Install Modeller:
 Prior to PANDORA installation, you need to first activate MODELLER's license. Please request MODELLER license at: https://salilab.org/modeller/registration.html
 
@@ -74,21 +82,21 @@ export KEY_MODELLER='XXXX'
 
 Then, install MODELLER with:
 ```
-conda install -y -c salilab modeller
+conda install -y -c conda-forge -c salilab modeller
 ```
 
-Note: You can also follow the instruction in the conda install output to enter your modeller key in the appropriate file afterwars, instead of setting it beforehand.
+Note: You can also follow the instruction in the conda install output to enter your modeller key in the appropriate file afterwards, instead of setting it beforehand. To do so, replace XXXX with your key in `<your_env>/lib/modeller-<version>/modlib/modeller/config.py`.
 
 #### 1.2 Install Other dependencies
 PANDORA relies on muscle (https://anaconda.org/bioconda/muscle) and blast (https://anaconda.org/bioconda/blast) that can be both installed via bioconda.
 
 
 ```
-conda install -c bioconda muscle=5.1 blast=2.10
+conda install -c conda-forge -c bioconda muscle=5.1 blast=2.17
 ```
-For some HPC systems the conda blast installation might not work due to missing libraries. For those cases, you can download blast from their release page and install it (make shure you add it to your PATH, otherwise PANDORA will not be able to find it): https://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/
+For some HPC systems the conda blast installation might not work due to missing libraries. For those cases, you can download blast from their release page and install it (make sure you add it to your PATH, otherwise PANDORA will not be able to find it): https://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/
 
-Note: Mac M1 processors cannot compile muscle version v5.0 and v5.1 from conda. To instll muscle, you will need to build it from source. You can find the muscle 5 code and the link to how to install from source in [their GitHub repo](https://github.com/rcedgar/muscle).
+Note: Mac M1 processors cannot compile muscle version v5.0 and v5.1 from conda. To install muscle, you will need to build it from source. You can find the muscle 5 code and the link to how to install from source in [their GitHub repo](https://github.com/rcedgar/muscle).
 
 #### 1.3 Install PANDORA
 
@@ -107,12 +115,12 @@ pip install -e .
 
 Install with conda:
 ```
-conda install -c csb-nijmegen csb-pandora -c salilab -c bioconda
+conda install -c conda-forge -c bioconda -c salilab -c csb-nijmegen csb-pandora
 ```
 
 Note 1: The conda installation might, in rare cases, fail when performed under an institutional firewall with an "ERROR 404" error ([example](https://github.com/X-lab-3D/PANDORA/issues/273#issue-2570999448)).  For such cases we advise the users to opt for the pip installation above.
 
-Note 2: Mac M1 processors cannot compile muscle version v5.0 and v5.1 from conda. To instll muscle, you will need to build it from source. You can find the muscle 5 code and the link to how to install from source in [muscle GitHub repo](https://github.com/rcedgar/muscle).
+Note 2: Mac M1 processors cannot compile muscle version v5.0 and v5.1 from conda. To install muscle, you will need to build it from source. You can find the muscle 5 code and the link to how to install from source in [muscle GitHub repo](https://github.com/rcedgar/muscle).
 
 ### Download Template Database
 PANDORA needs a PDB template database to work. All the structures are retrieved from [IMGT](http://www.imgt.org/3Dstructure-DB/) database.
@@ -141,7 +149,7 @@ The database can be generated with the command-line tool:
 pandora-create
 ```
 
-Or with the pythoncode below: 
+Or with the Python code below: 
 
 First, generate the necessary folders by running:
 ```
@@ -158,7 +166,7 @@ db = Database.Database()
 db.construct_database(n_jobs=<n_jobs>)
 ```
 
-Note 2:  By default, the database generation will use one core only. You can sensitevly speed it up by changing the paramenter --num-cores for pandora-create or 'n_jobs' for Database.contruct_database().
+Note 2:  By default, the database generation will use one core only. You can considerably speed it up by changing the parameter --num-cores for pandora-create or 'n_jobs' for Database.construct_database().
 
 Note 3: the database is saved by default into `~/PANDORA_databases/default`. It is possible to modify the folder name (`default`) by creating a `config.json` file in the PANDORA installation folder using `data_folder_name` as a key, and the desired folder name as a value, like in the example below:
 
@@ -177,9 +185,9 @@ Once you have obtained the download link, you can install them by following the 
 ## Docker
 The Docker release is currently not uploaded on DockerHub and, due to licensing of external software (MODELLER and NetMHCpan), the only way to use at this moment is by building the docker image directly from the recipe.
 
-We advice to use Docker only in case Conda or Git/Pypi installations are not possible in your system.
+We advise to use Docker only in case Conda or Git/Pypi installations are not possible in your system.
 
-1)  Get MODELLER lincense (and optional softwares, if desired)
+1)  Get MODELLER license (and optional software, if desired)
    
 First, you will always need to get a modeller license key and, optionally, the netMHCpan and netMHCIIpan installation packages (see [Installation](#installation) for details).
 
@@ -191,7 +199,7 @@ git clone https://github.com/X-lab-3D/PANDORA.git
 cd PANDORA
 ```
 
-1) Add your license key
+3) Add your license key
    
 Now open the dockerfile and replace the "XXXX" at line 16 with your MODELLER license key.
 
@@ -207,7 +215,7 @@ In case, later, netMHCpan cannot be found by PANDORA, it might mean this step di
 
 5) Create a database folder in your local machine
 
-To avoid re-downloading the PANDORA database every time you run your docker container, you will need to dowload the database in a folder synced between the container and the local machine.
+To avoid re-downloading the PANDORA database every time you run your docker container, you will need to download the database in a folder synced between the container and the local machine.
 To do so, create a folder (wherever you prefer in your machine). We will call the absolute path to this folder \<path/to/local/db>
 
 6) Compile the docker image
@@ -216,8 +224,8 @@ Make sure you are in the PANDORA repo, then run:
 ```
 docker build -t pandora .
 ```
-You may chance "pandora" to the name you want to give to your docker image.
-Also, be advised that including netMHCpan or netMHCIIpan into the image will take docker a considerable longer time.
+You may change "pandora" to the name you want to give to your docker image.
+Also, be advised that including netMHCpan or netMHCIIpan into the image will take docker a considerably longer time.
 
 7) Run the docker container
 
@@ -249,7 +257,7 @@ PANDORA is the first package capable of handling both pMHC-I and pMHC-II complex
 | --- | pMHC-I | pMHC-II |
 | --- | --- | --- |
 | Anchors | User-provided, predicted with netMHCpan  or automatically assigned on canonical spacing | User-provided or predicted by netMHCIIpan. **Cannot** be automatically assigned.| 
-| MHC chains sequences | Alpha chain is called "M_chain_seq" and Beta chain is called "B2M_seq". Alpha chain is required (either as sequence or allele name). B2M is not required and will be retrieved from the selected template if not provided. | Alpha chain is called "M_chain_seq" and Beta chain is called "N_chain_seq". They are both required **except for HLA-DR**, for which the alpha chain will be automatically be assigned as HLA-DRA1*01:01 if not provided |
+| MHC chains sequences | Alpha chain is called "M_chain_seq" and Beta chain is called "B2M_seq". Alpha chain is required (either as sequence or allele name). B2M is not required and will be retrieved from the selected template if not provided. | Alpha chain is called "M_chain_seq" and Beta chain is called "N_chain_seq". They are both required **except for HLA-DR**, for which the alpha chain will automatically be assigned as HLA-DRA1*01:01 if not provided |
 
 #### Example 1 : Generating a peptide:MHC complex given the peptide sequence
 PANDORA requires at least these information to generate models:
@@ -324,7 +332,7 @@ wrap =  Wrapper.Wrapper('datafile.tsv', db, num_cores=<n_cores>)
 
 ```
 
-#### Example 3: Create multiple loop models in a your given directory
+#### Example 3: Create multiple loop models in your given directory
 There are some options provided that you can input them as arguments to the functions.
 
 For instance:
@@ -485,12 +493,12 @@ see [Class Diagram](https://github.com/DarioMarzella/PANDORA/blob/master/images/
 
 The following file structure is prepared to store the output files for each case. Each modelling case is given a specific name based on target and template ID.
 
-Please note that the modelling results consisting genretaed models by default are stored in *./Databases/default/outputs/* directory
+Please note that the modelling results consisting of generated models by default are stored in *./Databases/default/outputs/* directory
 
-- Main outputs: *molpdf_DOPE.tsv, *BL*.pdb, modeller.log(
-- Input files prepared for modelling: *contacs_*.list, *.ali*
+- Main outputs: *molpdf_DOPE.tsv, *BL*.pdb, modeller.log
+- Input files prepared for modelling: *contacts_*.list, *.ali*
 - *.py* files: MODELLER scripts
-- MODELLER by product outputs(Generated during the modelling): *D0*, DL*, *IL*.pdb , , *.ini, *.lrsr, *.rsr, *.sch, ...*
+- MODELLER by product outputs(Generated during the modelling): *D0*, DL*, *IL*.pdb, *.ini, *.lrsr, *.rsr, *.sch, ...*
 
 ```
 Databases
