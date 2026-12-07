@@ -20,27 +20,21 @@ jobs:
     steps:
     
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-      # Runs a single command using the runners shell
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: 3.11.10
       - name: Set up conda test
-        uses: conda-incubator/setup-miniconda@v2
+        uses: conda-incubator/setup-miniconda@v3
         with:
-          # auto-update-conda: true
-          # channels: conda-forge
+          miniforge-version: latest
+          channels: conda-forge,bioconda,salilab
+          channel-priority: strict
+          conda-remove-defaults: "true"
           auto-activate-base: false
           activate-environment: pandora
           environment-file: environment.yml
           python-version: 3.11.10
-          # use-mamba: true
-          # python-version: ${{ matrix.python-version }}
-          # auto-update-conda: false
-          # miniforge-version: latest
       - name: Set up directories
+        shell: bash -l {0}
         run: | 
           python test/install_git_test.py 
 
@@ -56,12 +50,9 @@ jobs:
         env:
           KEY_MODELLER: ${{ secrets.MODELLER_KEY }}
         run: |
-          echo $KEY_MODELLER
-          conda install -c salilab modeller
-          conda install -c bioconda muscle=5.1
-          conda install -c bioconda blast=2.10
-          alias blastp='$CONDA/bin/blastp'
-          alias muscle='$CONDA/bin/muscle'
+          conda install -c conda-forge -c salilab modeller
+          conda install -c conda-forge -c bioconda muscle=5.1
+          conda install -c conda-forge -c bioconda blast=2.17
           pytest test/ --cov=PANDORA --cov-config=.coveragerc --cov-report xml:coverage.xml
 
       - name: Coveralls

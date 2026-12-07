@@ -1,15 +1,16 @@
-# This file is used both by conda-build and by the github action conda-incubator/setup-miniconda@v2
+# Used by the GitHub Actions CI (conda-incubator/setup-miniconda) and by the dockerfile
 name: pandora
 channels:
+  - conda-forge
   - bioconda
   - salilab
   - csb-nijmegen
+  - nodefaults
 dependencies:
   - python=3.11.10
   - bioconda::muscle=5.1
-  - bioconda::blast=2.10
+  - bioconda::blast=2.17
   - numpy
-  - numpy-base
   - pip
   - setuptools
   - joblib
